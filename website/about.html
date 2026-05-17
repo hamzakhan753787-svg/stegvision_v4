@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Deploy - StegVision</title>
+<link rel="stylesheet" href="css/style.css">
+<style>
+.page-wrap{max-width:var(--max);margin:0 auto;padding:48px 40px;position:relative;z-index:1}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:32px;margin:28px 0 56px}
+.step-list{display:flex;flex-direction:column;gap:18px}
+.step-item{display:flex;gap:16px;align-items:flex-start;background:var(--ink2);border:1px solid var(--line);border-radius:var(--r10);padding:18px}
+.step-n{width:32px;height:32px;border:1.5px solid var(--a);border-radius:var(--r6);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:12px;color:var(--a);flex-shrink:0}
+.step-content h4{font-size:15px;color:var(--t0);margin-bottom:6px}
+.step-content p{font-size:13.5px;color:var(--t2);line-height:1.75}
+.code-block{background:var(--ink1);border:1px solid var(--line);border-left:3px solid var(--a);border-radius:var(--r6);padding:14px 16px;font-family:var(--mono);font-size:12px;line-height:1.8;overflow-x:auto;margin:10px 0;white-space:pre;color:var(--t1)}
+.info-row{display:flex;gap:14px;margin-bottom:10px}
+.info-lbl{font-family:var(--mono);font-size:10px;color:var(--t3);min-width:120px}
+.info-val{font-size:14px;color:var(--t1)}
+@media(max-width:900px){.two-col{grid-template-columns:1fr}.page-wrap{padding:32px 20px}}
+</style>
+</head>
+<body>
+<div class="grid-bg"></div>
+<nav class="nav"><div class="nav-inner">
+  <a href="index.html" class="logo"><div class="logo-mark"></div><div><div class="logo-name">StegVision</div><div class="logo-tag">CNN + Transformer Multisteganalysis</div></div></a>
+  <ul class="nav-links"><li><a href="index.html">Home</a></li><li><a href="analyzer.html">Analyzer</a></li><li><a href="methodology.html">Methodology</a></li><li><a href="results.html">Results</a></li><li><a href="about.html">Deploy</a></li></ul>
+  <a href="analyzer.html" class="nav-cta">SCAN FILE</a>
+  <button class="hamburger">MENU</button>
+</div></nav>
+
+<div class="page-wrap">
+  <div class="chip">ABOUT</div>
+  <h2>About StegVision</h2>
+  <div class="two-col">
+    <div>
+      <p class="lead">StegVision is a cybersecurity final year project for multisteganalysis using CNN and Transformer. The final deployment combines transformer image inference, CNN audio inference, classical forensic statistics, and temporal video aggregation.</p>
+      <p style="color:var(--t2);line-height:1.8;margin-top:18px">The website and API are aligned with the deployed inference path: image, audio, and video uploads produce probability scores, evidence details, reliability information, and a downloadable JSON report.</p>
+    </div>
+    <div class="card" style="padding:24px">
+      <div class="info-row"><span class="info-lbl">IMAGE</span><span class="info-val">Transformer model plus spatial/frequency/residual evidence</span></div>
+      <div class="info-row"><span class="info-lbl">VIDEO</span><span class="info-val">OpenCV 24-frame sampling plus temporal evidence fusion</span></div>
+      <div class="info-row"><span class="info-lbl">AUDIO</span><span class="info-val">Audio CNN checkpoint plus PCM-LSB/spectral/phase forensic gate</span></div>
+      <div class="info-row"><span class="info-lbl">API</span><span class="info-val">Flask REST endpoint: POST /predict</span></div>
+      <div class="info-row"><span class="info-lbl">FRONTEND</span><span class="info-val">Static HTML/CSS/JS</span></div>
+    </div>
+  </div>
+
+  <div class="chip">DEPLOYMENT GUIDE</div>
+  <h2>Run and Deploy</h2>
+  <p class="lead" style="margin-bottom:28px">Use these steps for local testing, Colab conversion, and Hugging Face Spaces deployment.</p>
+
+  <div class="step-list">
+    <div class="step-item">
+      <div class="step-n">1</div>
+      <div class="step-content">
+        <h4>Install runtime dependencies</h4>
+        <p>Install the backend dependencies in your Python environment.</p>
+        <div class="code-block">pip install -r requirements.txt</div>
+      </div>
+    </div>
+
+    <div class="step-item">
+      <div class="step-n">2</div>
+      <div class="step-content">
+        <h4>Prepare transformer image model</h4>
+        <p>Convert the public TensorFlow Stegformer model once. This creates <code>checkpoints/stegformer.onnx</code>, used by the image and video branches.</p>
+        <div class="code-block">pip install -r requirements-stegformer.txt
+python tools/prepare_stegformer_onnx.py --output checkpoints/stegformer.onnx</div>
+      </div>
+    </div>
+
+    <div class="step-item">
+      <div class="step-n">3</div>
+      <div class="step-content">
+        <h4>Add audio CNN checkpoint</h4>
+        <p>Place your trained audio model at <code>checkpoints/audio_best.pth</code>. If it is missing, the API still starts but labels audio analysis as forensic fallback.</p>
+      </div>
+    </div>
+
+    <div class="step-item">
+      <div class="step-n">4</div>
+      <div class="step-content">
+        <h4>Start the API</h4>
+        <div class="code-block">python api/server.py --stegformer_onnx checkpoints/stegformer.onnx --audio_ckpt checkpoints/audio_best.pth --port 5000</div>
+      </div>
+    </div>
+
+    <div class="step-item">
+      <div class="step-n">5</div>
+      <div class="step-content">
+        <h4>Connect the website</h4>
+        <p>Open <code>website/js/app.js</code> and set <code>window.API</code> to your local API or deployed Hugging Face Space URL.</p>
+        <div class="code-block">// Local testing
+return "http://localhost:5000";
+
+// Hugging Face Spaces
+return "https://YOUR_USERNAME-stegvision-api.hf.space";</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer class="footer"><div class="footer-inner">
+  <div class="footer-brand">StegVision</div>
+  <ul class="footer-links"><li><a href="index.html">Home</a></li><li><a href="analyzer.html">Analyzer</a></li><li><a href="methodology.html">Methodology</a></li><li><a href="results.html">Results</a></li></ul>
+  <div class="footer-copy">CYBERSECURITY FYP 2025</div>
+</div></footer>
+<script src="js/app.js"></script>
+</body>
+</html>

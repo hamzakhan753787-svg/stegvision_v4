@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Methodology - StegVision</title>
+<link rel="stylesheet" href="css/style.css">
+<style>
+.page-wrap{max-width:var(--max);margin:0 auto;padding:48px 40px;position:relative;z-index:1}
+.steps-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:24px 0 58px}
+.step{background:var(--ink2);border:1px solid var(--line);border-radius:var(--r10);padding:22px}
+.step-n{font-family:var(--mono);font-size:10px;letter-spacing:1.5px;color:var(--a);margin-bottom:12px}
+.step h3{font-family:var(--display);font-size:22px;color:var(--t0);margin-bottom:8px}
+.step p{font-size:13.5px;color:var(--t2);line-height:1.75}
+.pipe-box{background:var(--ink2);border:1px solid var(--line);border-radius:var(--r10);overflow:hidden;margin:28px 0 48px}
+.pipe-head{background:var(--ink3);padding:12px 18px;border-bottom:1px solid var(--line)}
+.pipe-title{font-family:var(--mono);font-size:10px;letter-spacing:2px;color:var(--a)}
+.pipe-body{padding:20px}
+.pipe-node{background:var(--ink1);border:1px solid var(--line);border-radius:var(--r6);padding:12px 14px;margin-bottom:10px}
+.pipe-node-lbl{font-family:var(--mono);font-size:9px;color:var(--t3)}
+.pipe-node-val{font-size:14px;color:var(--t0);margin-top:2px}
+.note-box{background:var(--ink2);border:1px solid var(--line);border-left:3px solid var(--a);border-radius:var(--r6);padding:16px 20px;margin:26px 0;color:var(--t2)}
+@media(max-width:960px){.steps-grid{grid-template-columns:1fr}.page-wrap{padding:32px 20px}}
+</style>
+</head>
+<body>
+<div class="grid-bg"></div>
+<nav class="nav"><div class="nav-inner">
+  <a href="index.html" class="logo"><div class="logo-mark"></div><div><div class="logo-name">StegVision</div><div class="logo-tag">CNN + Transformer Multisteganalysis</div></div></a>
+  <ul class="nav-links"><li><a href="index.html">Home</a></li><li><a href="analyzer.html">Analyzer</a></li><li><a href="methodology.html">Methodology</a></li><li><a href="results.html">Results</a></li><li><a href="about.html">Deploy</a></li></ul>
+  <a href="analyzer.html" class="nav-cta">SCAN FILE</a>
+  <button class="hamburger">MENU</button>
+</div></nav>
+
+<div class="page-wrap">
+  <div class="chip">TECHNICAL OVERVIEW</div>
+  <h2>Multisteganalysis Using CNN And Transformer</h2>
+  <p class="lead">The final implementation uses a CNN-Transformer evidence pipeline. Images are analysed by a Stegformer transformer model and independent spatial/frequency support engines. Audio is analysed by a CNN over mel, LSB, and residual tensors with forensic gating. Video is analysed by sampling frames and fusing frame-level evidence with temporal artifact scores.</p>
+
+  <div class="pipe-box">
+    <div class="pipe-head"><div class="pipe-title">CNN-TRANSFORMER EVIDENCE PIPELINE</div></div>
+    <div class="pipe-body">
+      <div class="pipe-node"><div class="pipe-node-lbl">INPUT</div><div class="pipe-node-val">Image, audio, or video upload routed by file type</div></div>
+      <div class="pipe-node"><div class="pipe-node-lbl">PREPROCESSING</div><div class="pipe-node-val">Image grayscale 256x256, audio mel/LSB/residual tensor, video 24 sampled frames</div></div>
+      <div class="pipe-node"><div class="pipe-node-lbl">MODEL</div><div class="pipe-node-val">Transformer image inference, CNN audio inference, spatial LSB, JPEG-frequency, residual, and temporal support engines</div></div>
+      <div class="pipe-node"><div class="pipe-node-lbl">OUTPUT</div><div class="pipe-node-val">P(Clean), P(Stego), confidence, reliability, decision engine, media statistics, and downloadable JSON</div></div>
+    </div>
+  </div>
+
+  <div class="note-box">
+    The report is evidence-based: the final result is not just a label. It includes transformer probability, LSB evidence, JPEG-frequency evidence, residual texture support, audio forensic score, video temporal score, and a reliability label.
+  </div>
+
+  <div class="chip">PIPELINE</div>
+  <h2>Six-stage Forensic Flow</h2>
+  <div class="steps-grid">
+    <div class="step"><div class="step-n">01 - ROUTE</div><h3>Media Router</h3><p>The API validates size and extension, then routes the file to the image, audio, or video analysis branch.</p></div>
+    <div class="step"><div class="step-n">02 - IMAGE</div><h3>Transformer Branch</h3><p>The image branch uses Stegformer ONNX for transformer-based clean/stego probability estimation.</p></div>
+    <div class="step"><div class="step-n">03 - SUPPORT</div><h3>Forensic Evidence</h3><p>Spatial LSB, JPEG-frequency, and residual texture modules add support evidence and reliability context.</p></div>
+    <div class="step"><div class="step-n">04 - AUDIO</div><h3>CNN Audio Branch</h3><p>The audio branch uses mel, PCM-LSB, and residual tensors, then gates the CNN score with sample-pair and spectral evidence.</p></div>
+    <div class="step"><div class="step-n">05 - VIDEO</div><h3>Temporal Fusion</h3><p>Videos are sampled into 24 frames, scored per frame, and fused by mean, P90, maximum, support, and temporal artifact metrics.</p></div>
+    <div class="step"><div class="step-n">06 - REPORT</div><h3>Explainable Report</h3><p>The website renders probability bars, evidence cards, visualisations, technical findings, and the raw JSON report.</p></div>
+  </div>
+</div>
+
+<footer class="footer"><div class="footer-inner">
+  <div class="footer-brand">StegVision</div>
+  <ul class="footer-links"><li><a href="index.html">Home</a></li><li><a href="analyzer.html">Analyzer</a></li><li><a href="results.html">Results</a></li><li><a href="about.html">Deploy</a></li></ul>
+  <div class="footer-copy">CYBERSECURITY FYP 2025</div>
+</div></footer>
+<script src="js/app.js"></script>
+</body>
+</html>

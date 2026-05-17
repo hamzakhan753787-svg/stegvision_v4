@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="StegVision live CNN-Transformer multisteganalysis analyzer for images, audio, and video.">
+<title>Analyzer - CNN Transformer Multisteganalysis</title>
+<link rel="stylesheet" href="css/style.css">
+<style>
+.page{max-width:var(--max);margin:0 auto;padding:40px 32px;position:relative;z-index:1}
+.page-hd{margin-bottom:32px}
+.page-hd h1{font-family:var(--display);font-size:48px;color:var(--t0);letter-spacing:.5px;line-height:1}
+.page-hd p{font-size:14px;color:var(--t2);margin-top:8px;max-width:560px}
+.layout{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+
+/* Upload panel */
+.drop-z{
+  border:1.5px dashed var(--line2);border-radius:var(--r10);
+  padding:32px 20px;text-align:center;cursor:pointer;
+  transition:border-color .2s,background .2s,box-shadow .2s,transform .2s;
+  background:linear-gradient(135deg,rgba(181,255,71,.035),transparent 38%),rgba(181,255,71,.01);
+  position:relative;overflow:hidden;
+}
+.drop-z::after{content:'';position:absolute;inset:-40% -60%;background:linear-gradient(90deg,transparent,rgba(61,232,232,.12),transparent);transform:translateX(-65%) rotate(12deg);transition:transform .55s ease}
+.drop-z:hover::after,.drop-z.over::after{transform:translateX(65%) rotate(12deg)}
+.drop-z:hover,.drop-z.over{border-color:var(--a);background:rgba(181,255,71,.04);box-shadow:0 0 0 1px rgba(181,255,71,.08),0 18px 55px rgba(0,0,0,.28);transform:translateY(-1px)}
+.drop-z input{display:none}
+.dz-icon{width:44px;height:44px;border:1px solid var(--line2);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;margin:0 auto 12px;
+  transition:border-color .2s}
+.drop-z:hover .dz-icon{border-color:var(--a)}
+.dz-title{font-family:var(--display);font-size:18px;color:var(--t0);margin-bottom:4px;letter-spacing:.3px}
+.dz-sub{font-family:var(--mono);font-size:10px;color:var(--t3);letter-spacing:1px;line-height:2}
+
+#prev-wrap{display:none;margin-top:14px}
+#prev-img{width:100%;border-radius:var(--r10);border:1px solid var(--line);max-height:260px;object-fit:cover}
+.prev-no-img{background:var(--ink3);border:1px solid var(--line);border-radius:var(--r10);
+  height:120px;display:flex;align-items:center;justify-content:center;
+  font-family:var(--mono);font-size:11px;color:var(--t3);letter-spacing:1px}
+.prev-meta{display:flex;align-items:center;justify-content:space-between;margin-top:8px;gap:8px;flex-wrap:wrap}
+.prev-meta span{font-family:var(--mono);font-size:10px;color:var(--t2)}
+.media-badge{font-family:var(--mono);font-size:9px;letter-spacing:1px;padding:2px 8px;border-radius:100px;font-weight:500}
+.media-image{background:rgba(181,255,71,.1);color:var(--a);border:1px solid rgba(181,255,71,.3)}
+.media-audio{background:rgba(180,142,240,.1);color:var(--plum);border:1px solid rgba(180,142,240,.3)}
+.media-video{background:rgba(61,232,232,.1);color:var(--cyan);border:1px solid rgba(61,232,232,.3)}
+.media-unknown{background:var(--ink3);color:var(--t2);border:1px solid var(--line)}
+
+#scan-btn{
+  width:100%;margin-top:14px;padding:12px;background:transparent;
+  border:1.5px solid var(--a);border-radius:var(--r6);color:var(--a);
+  font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:2px;
+  display:none;position:relative;overflow:hidden;cursor:pointer;transition:all .2s;
+}
+#scan-btn::before{content:'';position:absolute;inset:0;background:var(--a);
+  transform:scaleX(0);transform-origin:left;transition:transform .22s;z-index:0}
+#scan-btn:hover::before{transform:scaleX(1)}
+#scan-btn:hover{color:var(--ink)}
+#scan-btn .btn-inner{position:relative;z-index:1}
+#scan-btn:disabled{border-color:var(--t3);color:var(--t3);pointer-events:none}
+#scan-btn:disabled::before{display:none}
+
+/* Result panel */
+.result-card{min-height:360px;position:relative;overflow:hidden}
+.result-card::before{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(120deg,rgba(61,232,232,.06),transparent 35%,rgba(181,255,71,.04));opacity:.75}
+.state{display:none}
+
+.idle-block{padding:60px 20px;text-align:center}
+.idle-icon{opacity:.08;display:block;margin:0 auto 16px}
+.idle-txt{font-family:var(--mono);font-size:10px;letter-spacing:2px;color:var(--t3)}
+
+.scan-block{padding:60px 20px;text-align:center}
+.scan-msg{font-family:var(--mono);font-size:11px;letter-spacing:1px;color:var(--a);
+  margin-top:18px;animation:blink-soft 1.4s ease-in-out infinite}
+@keyframes blink-soft{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* Verdict box */
+.verdict-box{padding:20px 22px;border-bottom:1px solid var(--line);border-left:3px solid transparent}
+.verdict-box.stego{background:rgba(255,71,87,.04);border-left-color:var(--red)}
+.verdict-box.clean{background:rgba(181,255,71,.04);border-left-color:var(--a)}
+.v-eyebrow{font-family:var(--mono);font-size:9px;letter-spacing:2px;color:var(--t3);margin-bottom:5px}
+#v-icon{font-size:18px;margin-right:6px}
+#v-label{font-family:var(--display);font-size:24px;color:var(--t0);letter-spacing:.5px}
+.verdict-box.stego #v-label{color:var(--red)}
+.verdict-box.clean #v-label{color:var(--a)}
+#v-sub{font-family:var(--mono);font-size:10px;color:var(--t2);margin-top:5px;letter-spacing:.5px}
+
+/* Prob bars */
+.probs-section{padding:14px 22px;border-bottom:1px solid var(--line)}
+
+/* Metrics strip */
+.metrics-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-bottom:1px solid var(--line)}
+.m-cell{padding:12px 14px;text-align:center;border-right:1px solid var(--line)}
+.m-cell:last-child{border-right:none}
+.m-val{font-family:var(--display);font-size:22px;color:var(--cyan);letter-spacing:.5px}
+.m-lbl{font-family:var(--mono);font-size:9px;letter-spacing:1px;color:var(--t3);margin-top:3px}
+
+/* Engine evidence */
+.engine-panel{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding:14px 22px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,rgba(61,232,232,.025),transparent)}
+.engine-card{border:1px solid var(--line);border-radius:var(--r10);padding:10px 12px;background:rgba(9,13,24,.72);position:relative;overflow:hidden}
+.engine-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--cyan);opacity:.7}
+.engine-card.danger::before{background:var(--red)}
+.engine-card.ok::before{background:var(--a)}
+.engine-name{font-family:var(--mono);font-size:9px;letter-spacing:1.2px;color:var(--t2);text-transform:uppercase}
+.engine-val{font-family:var(--display);font-size:24px;line-height:1;color:var(--t0);margin:5px 0 7px}
+.engine-track{height:4px;background:var(--ink4);border-radius:99px;overflow:hidden}
+.engine-fill{height:100%;width:0;border-radius:99px;background:var(--cyan);transition:width .75s cubic-bezier(.22,1,.36,1)}
+.engine-fill.danger{background:var(--red)}
+.engine-fill.ok{background:var(--a)}
+
+/* Visualisations */
+.canvas-row{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line)}
+.canvas-box{border-right:1px solid var(--line)}
+.canvas-box:last-child{border-right:none}
+.canvas-head{font-family:var(--mono);font-size:8px;letter-spacing:1.5px;color:var(--t3);
+  padding:7px 10px;border-bottom:1px solid var(--line);text-transform:uppercase;background:var(--ink3)}
+.canvas-box canvas{display:block;width:100%;height:96px}
+
+/* Video / audio info rows */
+.video-chart-row{border-bottom:1px solid var(--line)}
+.audio-info-row{padding:14px 22px;border-bottom:1px solid var(--line)}
+.stat-row{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid rgba(26,37,64,.5)}
+.stat-row:last-child{border-bottom:none}
+.stat-k{font-family:var(--mono);font-size:10px;color:var(--t3)}
+.stat-v{font-family:var(--mono);font-size:10px;color:var(--t1)}
+.stat-note{font-size:11px;color:var(--t3);margin-top:6px;font-style:italic}
+
+/* Findings */
+.findings-section{padding:16px 22px;border-bottom:1px solid var(--line)}
+.findings-title{font-family:var(--mono);font-size:9px;letter-spacing:2px;color:var(--a);
+  margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.findings-title::after{content:'';flex:1;height:1px;background:var(--line)}
+.finding{margin-bottom:12px}
+.finding:last-child{margin-bottom:0}
+.finding-head{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.finding-head strong{font-size:13px;color:var(--t0);font-weight:500}
+.finding p{font-size:12.5px;color:var(--t2);line-height:1.65;padding-left:0}
+
+/* Summary */
+.summary-section{padding:14px 22px;border-bottom:1px solid var(--line)}
+#tech-summary{font-size:12px;color:var(--t2);line-height:1.75}
+
+/* Actions */
+.actions-row{display:flex;gap:10px;padding:14px 22px}
+
+/* History */
+.history-section{margin-top:16px;display:none}
+.hist-title{font-family:var(--mono);font-size:9px;letter-spacing:2px;color:var(--t3);margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+.hist-list{display:flex;flex-direction:column;gap:8px}
+.hist-item{display:flex;align-items:center;gap:10px;background:var(--ink2);border:1px solid var(--line);border-radius:var(--r10);padding:10px 14px;cursor:default}
+.hist-thumb{width:36px;height:36px;border-radius:var(--r3);object-fit:cover;flex-shrink:0;border:1px solid var(--line)}
+.hist-icon{width:36px;height:36px;border-radius:var(--r3);display:flex;align-items:center;justify-content:center;font-family:var(--display);font-size:14px;flex-shrink:0;border:1px solid var(--line)}
+.hist-icon-image{background:rgba(181,255,71,.1);color:var(--a)}
+.hist-icon-audio{background:rgba(180,142,240,.1);color:var(--plum)}
+.hist-icon-video{background:rgba(61,232,232,.1);color:var(--cyan)}
+.hist-meta{flex:1;min-width:0}
+.hist-name{font-size:12px;color:var(--t1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hist-type{font-family:var(--mono);font-size:9px;color:var(--t3);margin-top:1px;letter-spacing:1px}
+.hist-conf{font-family:var(--mono);font-size:10px;color:var(--t3)}
+
+@media(max-width:900px){.layout{grid-template-columns:1fr}}
+@media(max-width:560px){.page{padding:28px 16px}}
+</style>
+</head>
+<body>
+<div class="grid-bg"></div>
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="index.html" class="logo"><div class="logo-mark"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--a)" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m19 19-3.5-3.5M11 8v6M8 11h6"/></svg></div><div><div class="logo-name">StegVision</div><div class="logo-tag">CNN + Transformer Multisteganalysis</div></div></a>
+    <ul class="nav-links"><li><a href="index.html">Home</a></li><li><a href="analyzer.html">Analyzer</a></li><li><a href="methodology.html">Methodology</a></li><li><a href="results.html">Results</a></li><li><a href="about.html">Deploy</a></li></ul>
+    <a href="analyzer.html" class="nav-cta"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4-4"/></svg>SCAN FILE</a>
+    <button class="hamburger"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+  </div>
+</nav>
+<div class="api-bar">
+  <div class="api-bar-inner">
+    <div class="api-dot" id="api-status-dot"></div>
+    <span id="api-status-text" style="font-family:var(--mono);font-size:10px;letter-spacing:.5px;color:var(--t3)">Connecting...</span>
+  </div>
+</div>
+
+<div class="page">
+  <div class="page-hd">
+    <div class="chip"><span class="chip-dot"></span>LIVE ANALYSIS</div>
+    <h1>FORENSIC ANALYZER</h1>
+    <p>Upload an image, audio file, or video. The API routes it through a CNN-Transformer multisteganalysis engine and returns a forensic report with evidence scores, reliability, and latency.</p>
+  </div>
+
+  <div class="layout">
+    <!-- LEFT: Upload -->
+    <div>
+      <div class="card">
+        <div class="card-head">
+          <div class="card-dot"></div>
+          <span class="card-title">File Upload</span>
+          <div style="margin-left:auto;display:flex;gap:6px">
+            <span class="badge badge-ok" style="font-size:8px">IMG</span>
+            <span class="badge badge-purple" style="font-size:8px">AUD</span>
+            <span class="badge badge-info" style="font-size:8px">VID</span>
+          </div>
+        </div>
+        <div style="padding:16px">
+          <div class="drop-z" id="drop-zone">
+            <input type="file" id="file-inp" accept="image/jpeg,image/png,image/bmp,image/webp,image/gif,audio/wav,audio/mpeg,audio/flac,audio/ogg,video/mp4,video/x-msvideo,video/quicktime,video/webm,video/x-matroska">
+            <div class="dz-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--t2)" stroke-width="1.5" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></div>
+            <div class="dz-title">DROP FILE HERE</div>
+            <div class="dz-sub">or click to browse<br>IMAGE / AUDIO / VIDEO<br>JPG PNG BMP WEBP / WAV MP3 FLAC OGG / MP4 AVI MOV MKV<br>Max: 20MB image / 50MB audio / 100MB video</div>
+          </div>
+
+          <div id="prev-wrap">
+            <img id="prev-img" alt="preview">
+            <div class="prev-meta">
+              <span id="prev-name">-</span>
+              <span id="prev-type" class="media-badge media-unknown">?</span>
+              <span id="prev-size">-</span>
+            </div>
+          </div>
+
+          <div class="alert alert-error" id="err-box"></div>
+          <div class="alert alert-info" id="warn-api">
+            Configure window.API in js/app.js with your deployed API URL before scanning.
+          </div>
+
+          <button id="scan-btn"><div class="btn-inner">RUN FORENSIC SCAN</div></button>
+        </div>
+      </div>
+
+      <!-- Scan history -->
+      <div class="history-section" id="history-wrap">
+        <div class="hist-title">
+          <span>RECENT SCANS</span>
+          <button id="clear-hist" class="btn btn-ghost" style="padding:4px 10px;font-size:9px">CLEAR</button>
+        </div>
+        <div class="hist-list" id="history-list"></div>
+      </div>
+    </div>
+
+    <!-- RIGHT: Results -->
+    <div class="card result-card">
+      <div class="card-head">
+        <div class="card-dot"></div>
+        <span class="card-title">Forensic Report</span>
+        <span id="scan-ts" style="margin-left:auto;font-family:var(--mono);font-size:9px;color:var(--t3)"></span>
+      </div>
+
+      <!-- Idle -->
+      <div id="state-idle" class="state" style="display:block">
+        <div class="idle-block">
+          <svg class="idle-icon" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--t0)" stroke-width="1"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+          <div class="idle-txt">AWAITING FILE UPLOAD</div>
+        </div>
+      </div>
+
+      <!-- Scanning -->
+      <div id="state-scanning" class="state">
+        <div class="scan-block">
+          <div class="spinner"></div>
+          <div class="scan-msg" id="scan-msg">Uploading file...</div>
+        </div>
+      </div>
+
+      <!-- Result -->
+      <div id="state-result" class="state">
+        <!-- Verdict -->
+        <div class="verdict-box" id="verdict">
+          <div class="v-eyebrow">CLASSIFICATION RESULT</div>
+          <div><span id="v-icon"></span><span id="v-label">-</span></div>
+          <div id="v-sub">-</div>
+        </div>
+
+        <!-- Probability bars -->
+        <div class="probs-section">
+          <div class="prob-row">
+            <span class="prob-lbl">CLEAN</span>
+            <div class="prob-track"><div class="prob-fill clean" id="bar-clean"></div></div>
+            <span class="prob-pct" id="pct-clean">0%</span>
+          </div>
+          <div class="prob-row">
+            <span class="prob-lbl">STEGO</span>
+            <div class="prob-track"><div class="prob-fill stego" id="bar-stego"></div></div>
+            <span class="prob-pct" id="pct-stego">0%</span>
+          </div>
+        </div>
+
+        <!-- Metrics -->
+        <div class="metrics-strip">
+          <div class="m-cell"><div class="m-val" id="m1-val">-</div><div class="m-lbl" id="m1-lbl">LSB Entropy</div></div>
+          <div class="m-cell"><div class="m-val" id="m2-val">-</div><div class="m-lbl" id="m2-lbl">R-ch Mean</div></div>
+          <div class="m-cell"><div class="m-val" id="m3-val">-</div><div class="m-lbl">Latency</div></div>
+        </div>
+
+        <div class="engine-panel" id="engine-panel"></div>
+
+        <!-- Image canvases -->
+        <div class="canvas-row" id="canvas-row" style="display:none">
+          <div class="canvas-box">
+            <div class="canvas-head">LSB plane (R channel)</div>
+            <canvas id="c-lsb" width="280" height="96"></canvas>
+          </div>
+          <div class="canvas-box">
+            <div class="canvas-head">Frequency spectrum</div>
+            <canvas id="c-freq" width="280" height="96"></canvas>
+          </div>
+        </div>
+
+        <!-- Video frame chart -->
+        <div class="video-chart-row" id="video-chart-row" style="display:none">
+          <div class="canvas-head" style="padding:7px 10px;border-bottom:1px solid var(--line);background:var(--ink3);font-family:var(--mono);font-size:8px;letter-spacing:1.5px;color:var(--t3)">FRAME-BY-FRAME P(STEGO) - red = above 0.5 threshold</div>
+          <canvas id="c-frames" width="560" height="80"></canvas>
+        </div>
+
+        <!-- Audio info -->
+        <div class="audio-info-row" id="audio-info-row" style="display:none">
+          <div style="font-family:var(--mono);font-size:9px;letter-spacing:1.5px;color:var(--t3);margin-bottom:8px">AUDIO ANALYSIS DETAILS</div>
+          <div id="audio-info-box"></div>
+        </div>
+
+        <!-- Findings -->
+        <div class="findings-section">
+          <div class="findings-title">Forensic Findings</div>
+          <div id="findings-list"></div>
+        </div>
+
+        <!-- Technical summary -->
+        <div class="summary-section">
+          <div style="font-family:var(--mono);font-size:9px;letter-spacing:1.5px;color:var(--t3);margin-bottom:8px">TECHNICAL SUMMARY</div>
+          <div id="tech-summary"></div>
+        </div>
+
+        <!-- Actions -->
+        <div class="actions-row">
+          <button id="reset-btn" class="btn btn-ghost" style="flex:1">NEW SCAN</button>
+          <button id="download-btn" class="btn btn-primary" style="flex:1">DOWNLOAD REPORT</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-logo">StegVision</div>
+    <ul class="footer-links"><li><a href="index.html">Home</a></li><li><a href="methodology.html">Methodology</a></li><li><a href="results.html">Results</a></li><li><a href="about.html">Deploy</a></li></ul>
+    <div class="footer-copy">CYBERSECURITY FYP 2025</div>
+  </div>
+</footer>
+<script src="js/app.js"></script>
+<script src="js/analyzer.js"></script>
+</body>
+</html>

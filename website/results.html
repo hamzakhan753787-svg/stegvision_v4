@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Results - StegVision</title>
+<link rel="stylesheet" href="css/style.css">
+<style>
+.page-wrap{max-width:var(--max);margin:0 auto;padding:48px 40px;position:relative;z-index:1}
+.metrics-4{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin:28px 0 48px}
+.chart-box{background:var(--ink2);border:1px solid var(--line);border-radius:var(--r10);padding:24px;margin-bottom:24px}
+.chart-ttl{font-family:var(--mono);font-size:10px;letter-spacing:1.5px;color:var(--a);margin-bottom:14px}
+.note{font-size:14px;color:var(--t2);line-height:1.75}
+.data-table code{font-family:var(--mono);font-size:12px;color:var(--a)}
+@media(max-width:960px){.metrics-4{grid-template-columns:1fr 1fr}.page-wrap{padding:32px 20px}}
+@media(max-width:560px){.metrics-4{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="grid-bg"></div>
+<nav class="nav"><div class="nav-inner">
+  <a href="index.html" class="logo"><div class="logo-mark"></div><div><div class="logo-name">StegVision</div><div class="logo-tag">CNN + Transformer Multisteganalysis</div></div></a>
+  <ul class="nav-links"><li><a href="index.html">Home</a></li><li><a href="analyzer.html">Analyzer</a></li><li><a href="methodology.html">Methodology</a></li><li><a href="results.html">Results</a></li><li><a href="about.html">Deploy</a></li></ul>
+  <a href="analyzer.html" class="nav-cta">SCAN FILE</a>
+  <button class="hamburger">MENU</button>
+</div></nav>
+
+<div class="page-wrap">
+  <div class="chip">REPORTING</div>
+  <h2>Evaluation And Result Information</h2>
+  <p class="lead">The project report should describe the deployed system as multisteganalysis using CNN and Transformer. Results are reported as probability, confidence, reliability, and supporting evidence scores rather than unsupported accuracy claims.</p>
+
+  <div class="metrics-4">
+    <div class="metric-card"><div class="metric-val">TFM</div><div class="metric-lbl">Image transformer</div></div>
+    <div class="metric-card"><div class="metric-val">CNN</div><div class="metric-lbl">Audio feature model</div></div>
+    <div class="metric-card"><div class="metric-val">24</div><div class="metric-lbl">Video frames</div></div>
+    <div class="metric-card"><div class="metric-val">JSON</div><div class="metric-lbl">Evidence report</div></div>
+  </div>
+
+  <div class="chart-box">
+    <div class="chart-ttl">WHAT TO REPORT IN YOUR FYP</div>
+    <p class="note">Report the method as a CNN-Transformer multisteganalysis engine: transformer image inference, CNN audio inference, spatial LSB checks, JPEG-frequency checks, residual texture support, and video temporal aggregation. Report audio results from your trained <code>checkpoints/audio_best.pth</code> checkpoint when it is loaded.</p>
+  </div>
+
+  <div class="chart-box">
+    <div class="chart-ttl">RUNTIME BACKENDS</div>
+    <table class="data-table">
+      <thead><tr><th>Media</th><th>Backend</th><th>Input</th><th>Output</th></tr></thead>
+      <tbody>
+        <tr><td>Image</td><td><code>Transformer + forensic engines</code></td><td>grayscale 256x256 plus RGB bit-plane and DCT/residual statistics</td><td>P(stego), engine scores, reliability</td></tr>
+        <tr><td>Video</td><td><code>24-frame temporal ensemble</code></td><td>sampled frames across duration</td><td>mean, P90, max, support, temporal artifact score</td></tr>
+        <tr><td>Audio</td><td><code>Audio CNN + forensic gate</code></td><td>mel + PCM-LSB + residual + spectral/sample-pair statistics</td><td>neural score, forensic score, final P(stego)</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="chart-box">
+    <div class="chart-ttl">LIMITATIONS TO STATE CLEARLY</div>
+    <p class="note">No universal steganalysis model detects every hiding tool. Lossless image LSB, JPEG DCT-domain hiding, audio LSB, phase artifacts, and video frame-level hiding leave different traces. The system therefore reports multiple evidence channels and a reliability label so the result is more transparent.</p>
+  </div>
+</div>
+
+<footer class="footer"><div class="footer-inner">
+  <div class="footer-brand">StegVision</div>
+  <ul class="footer-links"><li><a href="index.html">Home</a></li><li><a href="analyzer.html">Analyzer</a></li><li><a href="methodology.html">Methodology</a></li><li><a href="about.html">Deploy</a></li></ul>
+  <div class="footer-copy">CYBERSECURITY FYP 2025</div>
+</div></footer>
+<script src="js/app.js"></script>
+</body>
+</html>

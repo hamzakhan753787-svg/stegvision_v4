@@ -1,0 +1,6 @@
+# Extra dependencies used only to convert the public TensorFlow Stegformer
+# SavedModel into checkpoints/stegformer.onnx.
+
+tensorflow>=2.15.0
+tf2onnx>=1.16.0
+huggingface_hub>=0.20.0

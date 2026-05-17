@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="StegVision - multisteganalysis using CNN and Transformer for image, audio, and video evidence.">
+<title>StegVision - CNN Transformer Multisteganalysis</title>
+<link rel="stylesheet" href="css/style.css">
+<style>
+.hero{min-height:calc(100svh - 58px);display:flex;align-items:center;padding:88px 32px 64px;position:relative;z-index:1}
+.hero-inner{max-width:var(--max);margin:0 auto;width:100%;display:grid;grid-template-columns:1.08fr .92fr;gap:56px;align-items:center}
+.hero-title{font-family:var(--display);font-size:clamp(56px,9vw,132px);line-height:.92;color:var(--t0);letter-spacing:0}
+.hero-title span{color:var(--a);display:block}
+.hero-sub{font-size:17px;color:var(--t2);line-height:1.75;max-width:560px;margin:26px 0 34px}
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap}
+.hero-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r10);overflow:hidden;margin-top:42px;max-width:640px}
+.hstat{background:var(--ink2);padding:18px 16px;text-align:center}
+.hstat-v{font-family:var(--display);font-size:36px;color:var(--a);line-height:1}
+.hstat-l{font-family:var(--mono);font-size:10px;color:var(--t3);margin-top:6px}
+.panel{background:var(--ink1);border:1px solid var(--line2);border-radius:var(--r16);overflow:hidden;box-shadow:0 36px 80px rgba(0,0,0,.45)}
+.panel-head{padding:11px 16px;background:var(--ink3);border-bottom:1px solid var(--line);font-family:var(--mono);font-size:10px;color:var(--t3);letter-spacing:1px}
+.panel-body{padding:22px 24px;font-family:var(--mono);font-size:12px;line-height:2;color:var(--t1)}
+.ok{color:var(--a)}.info{color:var(--cyan)}.warn{color:var(--amber)}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card-lite{background:var(--ink2);border:1px solid var(--line);border-radius:var(--r16);padding:24px}
+.card-lite h3{font-family:var(--display);font-size:23px;color:var(--t0);margin-bottom:10px}
+.card-lite p{font-size:13.5px;color:var(--t2);line-height:1.75}
+.tag-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.tag{font-family:var(--mono);font-size:10px;padding:3px 8px;background:var(--ink3);border:1px solid var(--line);border-radius:var(--r3);color:var(--t2)}
+@media(max-width:960px){.hero-inner,.cards{grid-template-columns:1fr}.hero{padding:76px 20px 48px}}
+@media(max-width:560px){.hero-title{font-size:58px}.hero-stats{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="grid-bg"></div>
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="index.html" class="logo">
+      <div class="logo-mark"></div>
+      <div><div class="logo-name">StegVision</div><div class="logo-tag">CNN + Transformer Multisteganalysis</div></div>
+    </a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="analyzer.html">Analyzer</a></li>
+      <li><a href="methodology.html">Methodology</a></li>
+      <li><a href="results.html">Results</a></li>
+      <li><a href="about.html">Deploy</a></li>
+    </ul>
+    <a href="analyzer.html" class="nav-cta">SCAN FILE</a>
+    <button class="hamburger">MENU</button>
+  </div>
+</nav>
+
+<div class="api-bar">
+  <div class="api-bar-inner">
+    <div class="api-dot" id="api-status-dot"></div>
+    <span id="api-status-text" style="font-family:var(--mono);font-size:10px;letter-spacing:.5px;color:var(--t3)">Connecting to analysis engine...</span>
+  </div>
+</div>
+
+<section class="hero">
+  <div class="hero-inner">
+    <div>
+      <div class="chip"><span class="chip-dot"></span>MULTISTEGANALYSIS USING CNN AND TRANSFORMER</div>
+      <h1 class="hero-title">Detect hidden data <span>across media</span></h1>
+      <p class="hero-sub">StegVision is a Final Year Project system for image, audio, and video steganalysis. It combines transformer image inference, CNN audio analysis, spatial bit-plane statistics, JPEG-frequency evidence, residual texture support, and temporal video aggregation in one forensic API.</p>
+      <div class="hero-actions">
+        <a href="analyzer.html" class="btn btn-primary">ANALYSE A FILE</a>
+        <a href="methodology.html" class="btn btn-ghost">VIEW PIPELINE</a>
+      </div>
+      <div class="hero-stats">
+        <div class="hstat"><div class="hstat-v">CNN</div><div class="hstat-l">AUDIO FEATURES</div></div>
+        <div class="hstat"><div class="hstat-v">TFM</div><div class="hstat-l">IMAGE TRANSFORMER</div></div>
+        <div class="hstat"><div class="hstat-v">24</div><div class="hstat-l">VIDEO FRAMES</div></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-head">LIVE API FLOW</div>
+      <div class="panel-body">
+        <div><span class="info">POST</span> /predict file=evidence.jpg</div>
+        <div><span class="ok">OK</span> media_type=image</div>
+        <div><span class="ok">OK</span> transformer + spatial/frequency evidence</div>
+        <div><span class="ok">OK</span> P(clean), P(stego), reliability</div>
+        <div><span class="warn">REPORT</span> decision engine, evidence scores, latency</div>
+        <div style="height:10px"></div>
+        <div><span class="info">POST</span> /predict file=clip.mp4</div>
+        <div><span class="ok">OK</span> sample 24 frames</div>
+        <div><span class="ok">OK</span> aggregate mean, P90, max, temporal artifacts</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section alt">
+  <div class="section-inner">
+    <div class="chip"><span class="chip-dot"></span>SUPPORTED MEDIA</div>
+    <h2>One API, Three Pipelines</h2>
+    <p class="section-lead">The frontend sends every upload to the same Flask endpoint. The API chooses the right CNN, transformer, or temporal forensic path from the file extension.</p>
+    <div class="cards">
+      <div class="card-lite">
+        <h3>Images</h3>
+        <p>A transformer image backend scores the file, then spatial LSB, JPEG-frequency, and residual texture engines add independent forensic evidence.</p>
+        <div class="tag-row"><span class="tag">JPG</span><span class="tag">PNG</span><span class="tag">WEBP</span><span class="tag">BMP</span></div>
+      </div>
+      <div class="card-lite">
+        <h3>Audio</h3>
+        <p>The audio branch uses a CNN over mel, PCM-LSB, and residual feature tensors, then checks spectral, phase, and sample-pair evidence before final scoring.</p>
+        <div class="tag-row"><span class="tag">WAV</span><span class="tag">MP3</span><span class="tag">FLAC</span><span class="tag">OGG</span></div>
+      </div>
+      <div class="card-lite">
+        <h3>Video</h3>
+        <p>OpenCV samples 24 frames. Each frame is scored by the image evidence ensemble, then mean, P90, maximum, support, and temporal artifacts are fused.</p>
+        <div class="tag-row"><span class="tag">MP4</span><span class="tag">AVI</span><span class="tag">MOV</span><span class="tag">MKV</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-inner">
+    <div class="chip"><span class="chip-dot"></span>STACK</div>
+    <h2>CNN-Transformer Evidence Stack</h2>
+    <p class="section-lead">The deployment is built around the actual inference path used by the website: transformer image analysis, CNN audio analysis, classical forensic evidence, and a JSON report that explains the decision.</p>
+    <div class="cards">
+      <div class="card-lite"><h3>Backend</h3><p>Flask, ONNX Runtime, PyTorch audio inference, OpenCV frame extraction, and CORS for the static website.</p></div>
+      <div class="card-lite"><h3>Models</h3><p>Stegformer transformer ONNX for image/video evidence, AudioStegNet CNN for audio, and deterministic forensic support engines.</p></div>
+      <div class="card-lite"><h3>Frontend</h3><p>Static HTML, CSS, and JavaScript report confidence, evidence scores, reliability, frame charts, LSB visualisation, and downloadable JSON.</p></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-logo">StegVision</div>
+    <ul class="footer-links">
+      <li><a href="analyzer.html">Analyzer</a></li>
+      <li><a href="methodology.html">Methodology</a></li>
+      <li><a href="results.html">Results</a></li>
+      <li><a href="about.html">Deploy</a></li>
+    </ul>
+    <div class="footer-copy">CYBERSECURITY FYP 2025</div>
+  </div>
+</footer>
+<script src="js/app.js"></script>
+</body>
+</html>

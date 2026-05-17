@@ -1,0 +1,23 @@
+# StegVision runtime dependencies
+
+numpy>=1.24.0
+Pillow>=10.0.0
+
+# API server
+flask>=3.0.0
+gunicorn==21.2.0
+flask-cors>=4.0.0
+
+# Stegformer ONNX image/video inference
+onnxruntime>=1.17.0
+
+# Audio inference
+torch>=2.0.0
+torchaudio>=2.0.0
+soundfile>=0.12.0
+
+# Video frame extraction
+opencv-python>=4.8.0
+
+# Downloading checkpoints from Hugging Face when deployed
+huggingface_hub>=0.20.0
